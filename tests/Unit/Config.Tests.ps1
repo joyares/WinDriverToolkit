@@ -45,6 +45,10 @@ Describe 'Get-WdtConfig' {
         try { (Get-WdtConfig -DefaultsPath $defaults -Elevated $true).backupRoot | Should -Not -BeLike 'X:\*' }
         finally { $env:ProgramData = $before }
     }
+    It 'refuses any other environment variable in backupRoot when elevated' {
+        $odd = Set-Json 'odd.json' '{"schemaVersion":1,"backupRoot":"%TEMP%\\Backups","logRetentionDays":90,"theme":"System","redactSerials":false}'
+        { Get-WdtConfig -DefaultsPath $odd -Elevated $true } | Should -Throw '*full path*'
+    }
     It 'expands environment variables in backupRoot' {
         (Get-WdtConfig -DefaultsPath $defaults).backupRoot | Should -Be (Join-Path $env:ProgramData 'WDT\Backups')
     }

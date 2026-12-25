@@ -55,8 +55,11 @@ function Get-WdtConfig {
         foreach ($key in $values.Keys) { $merged[$key] = $values[$key] }
     }
     $root = $merged['backupRoot']
-    # An elevated run asks Windows for the machine folder; the variable can be overridden by the user.
-    if ($Elevated) { $root = $root -replace '(?i)%ProgramData%', [Environment]::GetFolderPath('CommonApplicationData').Replace('$', '$$') }
-    $merged['backupRoot'] = [Environment]::ExpandEnvironmentVariables($root)
+    if ($Elevated) {
+        # The user can override environment variables, so only %ProgramData% is understood, as Windows reports it.
+        $root = $root -replace '(?i)%ProgramData%', [Environment]::GetFolderPath('CommonApplicationData').Replace('$', '$$')
+        if ($root -match '%[^%\\]+%') { throw "backupRoot must be a full path when running as administrator: $root" }
+        $merged['backupRoot'] = $root
+    } else { $merged['backupRoot'] = [Environment]::ExpandEnvironmentVariables($root) }
     [pscustomobject]$merged
 }

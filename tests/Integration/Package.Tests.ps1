@@ -95,6 +95,12 @@ Describe 'Install and uninstall' {
         $r = Invoke-Script (Join-Path $unzipped 'install\Install.ps1') @('-Destination', $target, '-NoShortcut', '-AssumeElevated')
         $r.Code | Should -Be 5 -Because $r.Text
     }
+    It 'installs as administrator only under Program Files' {
+        $new = Join-Path $TestDrive 'not there yet'
+        $r = Invoke-Script (Join-Path $unzipped 'install\Install.ps1') @('-Destination', $new, '-NoShortcut', '-AssumeElevated')
+        $r.Code | Should -Be 5 -Because $r.Text
+        $new | Should -Not -Exist
+    }
     It 'uninstalls only what it installed' {
         Set-Content (Join-Path $target 'my-notes.txt') 'keep'
         $r = Invoke-Script (Join-Path $target 'install\Uninstall.ps1') @('-Destination', $target)
