@@ -1,0 +1,84 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="WinDriver Toolkit" MinWidth="1280" MinHeight="720" Width="1366" Height="768" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display"
+        Background="{DynamicResource Brush.Bg.App}" Foreground="{DynamicResource Brush.Text.Primary}">
+  <Grid x:Name="Root" Background="{DynamicResource Brush.Bg.App}">
+    <Grid.ColumnDefinitions><ColumnDefinition x:Name="SidebarColumn" Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Border Background="{DynamicResource Brush.Bg.Sidebar}" BorderBrush="{DynamicResource Brush.Border.Subtle}" BorderThickness="0,0,1,0">
+      <DockPanel>
+        <Button x:Name="NavToggle" DockPanel.Dock="Top" Content="&#xE700;" FontFamily="{DynamicResource Font.Icon}" HorizontalAlignment="Left" Margin="12,10,0,6" Width="32" Padding="0" ToolTip="Collapse or expand the sidebar" AutomationProperties.Name="Collapse or expand the sidebar"/>
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,8"><RadioButton x:Name="NavSettings" GroupName="Nav" Style="{DynamicResource Nav.Item}" AutomationProperties.Name="Settings" ToolTip="Settings"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" FontFamily="{DynamicResource Font.Icon}" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock x:Name="LabelSettings" Text="Settings" VerticalAlignment="Center"/></StackPanel></RadioButton></StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+<RadioButton x:Name="NavDashboard" GroupName="Nav" Style="{DynamicResource Nav.Item}" AutomationProperties.Name="Dashboard" ToolTip="Dashboard"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" FontFamily="{DynamicResource Font.Icon}" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock x:Name="LabelDashboard" Text="Dashboard" VerticalAlignment="Center"/></StackPanel></RadioButton>
+<RadioButton x:Name="NavUsb" GroupName="Nav" Style="{DynamicResource Nav.Item}" AutomationProperties.Name="USB Drivers" ToolTip="USB Drivers"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE88E;" FontFamily="{DynamicResource Font.Icon}" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock x:Name="LabelUsb" Text="USB Drivers" VerticalAlignment="Center"/></StackPanel></RadioButton>
+<RadioButton x:Name="NavOther" GroupName="Nav" Style="{DynamicResource Nav.Item}" AutomationProperties.Name="Other Drivers" ToolTip="Other Drivers"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE964;" FontFamily="{DynamicResource Font.Icon}" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock x:Name="LabelOther" Text="Other Drivers" VerticalAlignment="Center"/></StackPanel></RadioButton>
+<RadioButton x:Name="NavInventory" GroupName="Nav" Style="{DynamicResource Nav.Item}" AutomationProperties.Name="Inventory" ToolTip="Inventory"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8FD;" FontFamily="{DynamicResource Font.Icon}" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock x:Name="LabelInventory" Text="Inventory" VerticalAlignment="Center"/></StackPanel></RadioButton>
+<Separator Margin="12,8" Background="{DynamicResource Brush.Border.Subtle}"/>
+<RadioButton x:Name="NavBackup" GroupName="Nav" Style="{DynamicResource Nav.Item}" AutomationProperties.Name="Backup &amp; Restore" ToolTip="Backup &amp; Restore"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE81C;" FontFamily="{DynamicResource Font.Icon}" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock x:Name="LabelBackup" Text="Backup &amp; Restore" VerticalAlignment="Center"/></StackPanel></RadioButton>
+<RadioButton x:Name="NavInstall" GroupName="Nav" Style="{DynamicResource Nav.Item}" AutomationProperties.Name="Install" ToolTip="Install"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE896;" FontFamily="{DynamicResource Font.Icon}" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock x:Name="LabelInstall" Text="Install" VerticalAlignment="Center"/></StackPanel></RadioButton>
+<RadioButton x:Name="NavCleanup" GroupName="Nav" Style="{DynamicResource Nav.Item}" AutomationProperties.Name="Cleanup" ToolTip="Cleanup"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74D;" FontFamily="{DynamicResource Font.Icon}" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock x:Name="LabelCleanup" Text="Cleanup" VerticalAlignment="Center"/></StackPanel></RadioButton>
+<RadioButton x:Name="NavHealth" GroupName="Nav" Style="{DynamicResource Nav.Item}" AutomationProperties.Name="Health Check" ToolTip="Health Check"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE95E;" FontFamily="{DynamicResource Font.Icon}" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock x:Name="LabelHealth" Text="Health Check" VerticalAlignment="Center"/></StackPanel></RadioButton>
+<Separator Margin="12,8" Background="{DynamicResource Brush.Border.Subtle}"/>
+<RadioButton x:Name="NavOnline" GroupName="Nav" Style="{DynamicResource Nav.Item}" AutomationProperties.Name="Online Sources" ToolTip="Online Sources"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE774;" FontFamily="{DynamicResource Font.Icon}" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock x:Name="LabelOnline" Text="Online Sources" VerticalAlignment="Center"/></StackPanel></RadioButton>
+<RadioButton x:Name="NavReports" GroupName="Nav" Style="{DynamicResource Nav.Item}" AutomationProperties.Name="Reports" ToolTip="Reports"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9F9;" FontFamily="{DynamicResource Font.Icon}" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock x:Name="LabelReports" Text="Reports" VerticalAlignment="Center"/></StackPanel></RadioButton>
+<RadioButton x:Name="NavCli" GroupName="Nav" Style="{DynamicResource Nav.Item}" AutomationProperties.Name="CLI Console" ToolTip="CLI Console"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE756;" FontFamily="{DynamicResource Font.Icon}" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock x:Name="LabelCli" Text="CLI Console" VerticalAlignment="Center"/></StackPanel></RadioButton>
+        </StackPanel></ScrollViewer>
+      </DockPanel>
+    </Border>
+    <Grid Grid.Column="1">
+      <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="28"/></Grid.RowDefinitions>
+      <DockPanel Background="{DynamicResource Brush.Bg.Sidebar}" LastChildFill="True">
+        <Grid DockPanel.Dock="Right" Width="280" Margin="8,10,24,10"><TextBox x:Name="SearchBox" ToolTip="Search name, oem#.inf, provider, hardware ID (Ctrl+F)" AutomationProperties.Name="Search"/><TextBlock x:Name="SearchHint" Text="Search (Ctrl+F)" IsHitTestVisible="False" Margin="10,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Tertiary}"/></Grid><ComboBox x:Name="RiskFilter" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0" AutomationProperties.Name="Risk and status filter" ToolTip="Filter by risk or status" Visibility="Collapsed"/>
+        <Button x:Name="RefreshButton" DockPanel.Dock="Right" Content="Refresh (F5)"/>
+        <Button x:Name="RestartAdmin" DockPanel.Dock="Right" Content="Restart as Administrator"/>
+        <Border x:Name="ElevationPill" DockPanel.Dock="Right" CornerRadius="12" Padding="10,3" Margin="0,0,12,0" VerticalAlignment="Center" Background="{DynamicResource Brush.Risk.Caution.Bg}"><TextBlock x:Name="ElevationText" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Risk.Caution.Fg}"/></Border>
+        <TextBlock x:Name="PageTitle" Style="{DynamicResource Type.PageTitle}" Margin="24,0" VerticalAlignment="Center"/>
+      </DockPanel>
+      <Border x:Name="InfoBar" Grid.Row="1" Visibility="Collapsed" CornerRadius="8" Margin="24,8,24,0" Padding="14,10" BorderThickness="1" Background="{DynamicResource Brush.Info.Bg}" BorderBrush="{DynamicResource Brush.Info.Border}">
+        <DockPanel><Button x:Name="InfoClose" DockPanel.Dock="Right" Content="Dismiss" Height="26"/><TextBlock x:Name="InfoText" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Info.Fg}"/></DockPanel>
+      </Border>
+      <Grid Grid.Row="2" Margin="24,12,24,12">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition x:Name="InspectorColumn" Width="0"/></Grid.ColumnDefinitions>
+        <ContentControl x:Name="ViewHost" Focusable="False"/>
+        <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="460" Visibility="Collapsed">
+          <TextBlock x:Name="EmptyStateText" Style="{DynamicResource Type.Body}" TextAlignment="Center"/>
+          <Button x:Name="ClearFilters" Content="Clear Filters" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+        </StackPanel>
+        <Border x:Name="Inspector" Grid.Column="1" Margin="12,0,0,0" Style="{DynamicResource Card.Default}" Visibility="Collapsed">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top">
+              <TextBlock x:Name="InspectorTitle" Style="{DynamicResource Type.SectionTitle}"/>
+              <TextBlock x:Name="InspectorRisk" Style="{DynamicResource Type.Caption}" Margin="0,0,0,8"/>
+            </StackPanel>
+            <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+              <Button x:Name="InspectorBackup" Content="Export Backup" Style="{DynamicResource Btn.Primary}" Margin="0,0,8,6"/>
+              <Button x:Name="InspectorCleanup" Content="View Cleanup Plan" Margin="0,0,8,6"/>
+              <Button x:Name="InspectorOnline" Content="Search Online" Margin="0,0,8,6"/>
+              <Button x:Name="InspectorCopy" Content="Copy All" Margin="0,0,8,6"/>
+            </WrapPanel>
+            <TextBox x:Name="InspectorText" IsReadOnly="True" BorderThickness="0" Background="Transparent" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontFamily="{DynamicResource Font.Mono}" FontSize="12"/>
+          </DockPanel>
+        </Border>
+      </Grid>
+      <Border Grid.Row="3" BorderBrush="{DynamicResource Brush.Border.Subtle}" BorderThickness="0,1,0,0">
+        <DockPanel Margin="24,0">
+          <ProgressBar x:Name="Busy" DockPanel.Dock="Right" Width="160" Height="6" IsIndeterminate="True" Visibility="Collapsed"/>
+          <TextBlock x:Name="StatusText" Style="{DynamicResource Type.Caption}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+        </DockPanel>
+      </Border>
+    </Grid>
+    <Grid x:Name="Overlay" Grid.ColumnSpan="2" Visibility="Collapsed" Background="{DynamicResource Brush.Bg.Overlay}">
+      <Border Style="{DynamicResource Card.Default}" Padding="24,20" MinWidth="520" MaxWidth="760" MaxHeight="620" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <DockPanel>
+          <TextBlock x:Name="DialogTitle" DockPanel.Dock="Top" Style="{DynamicResource Type.SectionTitle}"/>
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="DialogCancel" Content="Cancel" IsCancel="True"/>
+            <Button x:Name="DialogConfirm" Content="Confirm" Style="{DynamicResource Btn.Primary}" Margin="0"/>
+          </StackPanel>
+          <ProgressBar x:Name="DialogProgress" DockPanel.Dock="Bottom" Height="8" Margin="0,12,0,0" Visibility="Collapsed"/>
+          <ScrollViewer DockPanel.Dock="Bottom" MaxHeight="160" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="DialogAcks" Margin="0,8,0,0"/></ScrollViewer>
+          <TextBox x:Name="DialogBody" IsReadOnly="True" BorderThickness="0" Background="Transparent" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontFamily="{DynamicResource Font.Mono}" FontSize="12"/>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

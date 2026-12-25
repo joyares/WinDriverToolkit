@@ -1,0 +1,49 @@
+# Copies WinDriver Toolkit into a folder (default: Program Files) and adds a Start menu shortcut.
+# Exit codes: 0 installed, 3 administrator needed, 5 destination holds other files.
+param(
+    [string]$Destination = (Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'WinDriverToolkit'),
+    [switch]$NoShortcut
+)
+$ErrorActionPreference = 'Stop'
+$source = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$Destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
+$manifest = Join-Path $Destination 'install-manifest.json'
+
+if ((Test-Path -LiteralPath $Destination) -and -not (Test-Path -LiteralPath $manifest) -and @(Get-ChildItem -LiteralPath $Destination -Force).Count) {
+    [Console]::Error.WriteLine("$Destination is not empty and is not an earlier installation. Choose another folder.")
+    exit 5
+}
+try { New-Item -ItemType Directory -Force $Destination | Out-Null }
+catch [UnauthorizedAccessException] {
+    [Console]::Error.WriteLine("Administrator rights are needed to install into $Destination.")
+    exit 3
+}
+
+$files = @()
+foreach ($item in 'wdt.ps1', 'README.md', 'LICENSE', 'src', 'config', 'docs', 'install') {
+    $path = Join-Path $source $item
+    if (-not (Test-Path -LiteralPath $path)) { continue }
+    $found = if (Test-Path -LiteralPath $path -PathType Container) { Get-ChildItem -LiteralPath $path -Recurse -File } else { Get-Item -LiteralPath $path }
+    foreach ($file in $found) {
+        $relative = $file.FullName.Substring($source.Length).TrimStart('\')
+        $to = Join-Path $Destination $relative
+        New-Item -ItemType Directory -Force (Split-Path -Parent $to) | Out-Null
+        Copy-Item -LiteralPath $file.FullName -Destination $to -Force
+        $files += $relative
+    }
+}
+
+$shortcut = $null
+if (-not $NoShortcut) {
+    $programs = [Environment]::GetFolderPath('CommonPrograms')
+    if (-not $Destination.StartsWith([Environment]::GetFolderPath('ProgramFiles'), [StringComparison]::OrdinalIgnoreCase)) { $programs = [Environment]::GetFolderPath('Programs') }
+    $shortcut = Join-Path $programs 'WinDriver Toolkit.lnk'
+    $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
+    $link.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $link.Arguments = "-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$(Join-Path $Destination 'src\Gui\App.ps1')`""
+    $link.WorkingDirectory = $Destination
+    $link.Save()
+}
+ConvertTo-Json -InputObject ([ordered]@{ files = $files; shortcut = $shortcut }) | Set-Content -LiteralPath $manifest -Encoding UTF8
+"Installed $($files.Count) files into $Destination"
+exit 0

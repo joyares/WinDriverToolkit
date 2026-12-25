@@ -1,0 +1,18 @@
+{
+  "vendors": [
+    { "vid": "18D1", "name": "Google" },
+    { "vid": "04E8", "name": "Samsung" },
+    { "vid": "2717", "name": "Xiaomi/Redmi/POCO" },
+    { "vid": "05C6", "name": "Qualcomm" },
+    { "vid": "0E8D", "name": "MediaTek" },
+    { "vid": "2D95", "name": "Vivo/iQOO" },
+    { "vid": "22D9", "name": "OPPO/Realme" },
+    { "vid": "2A70", "name": "OnePlus" },
+    { "vid": "22B8", "name": "Motorola" }
+  ],
+  "modes": [
+    { "vid": "05C6", "pid": "9008", "mode": "EDL" },
+    { "vid": "0E8D", "pid": "0003", "mode": "Preloader" },
+    { "vid": "0E8D", "pid": "2000", "mode": "Preloader" }
+  ]
+}

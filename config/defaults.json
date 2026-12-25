@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "backupRoot": "%ProgramData%\\WinDriverToolkit\\Backups",
+  "logRetentionDays": 90,
+  "theme": "System",
+  "density": "Comfortable",
+  "sidebar": "Expanded",
+  "redactSerials": false
+}

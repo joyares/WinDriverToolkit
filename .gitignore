@@ -1,0 +1,4 @@
+*.jsonl
+/dist/
+/TestResults/
+docs/Environment_Report.md

@@ -1,0 +1,20 @@
+{
+  "note": "verified = the page answered HTTP 200 on 2026-12-25. Others are the vendor's own domain but refused or timed out the automated check.",
+  "sources": [
+    { "name": "Windows Update", "category": "Windows Update First", "url": "https://www.catalog.update.microsoft.com/Home.aspx", "verified": true, "match": "", "note": "Microsoft Update Catalog. Try Windows Update in Settings first." },
+    { "name": "Microsoft Surface", "category": "PC Manufacturers", "url": "https://support.microsoft.com/en-us/surface", "verified": false, "match": "Microsoft Corporation.*Surface", "note": "Surface drivers and firmware." },
+    { "name": "Lenovo", "category": "PC Manufacturers", "url": "https://support.lenovo.com/", "verified": false, "match": "LENOVO", "note": "Search by model or serial on Lenovo's site." },
+    { "name": "Dell", "category": "PC Manufacturers", "url": "https://www.dell.com/support/home", "verified": false, "match": "Dell", "note": "Search by model or service tag." },
+    { "name": "HP", "category": "PC Manufacturers", "url": "https://support.hp.com/us-en/drivers", "verified": true, "match": "HP|Hewlett", "note": "Search by product name." },
+    { "name": "ASUS", "category": "PC Manufacturers", "url": "https://www.asus.com/support/download-center/", "verified": true, "match": "ASUS", "note": "ASUS Download Center." },
+    { "name": "Acer", "category": "PC Manufacturers", "url": "https://www.acer.com/us-en/support", "verified": false, "match": "Acer", "note": "Acer support." },
+    { "name": "Intel", "category": "Chipset & GPU", "url": "https://www.intel.com/content/www/us/en/download-center/home.html", "verified": false, "match": "VEN_8086|VID_8087", "note": "Intel Download Center." },
+    { "name": "AMD", "category": "Chipset & GPU", "url": "https://www.amd.com/en/support/download/drivers.html", "verified": true, "match": "VEN_1002|VEN_1022", "note": "AMD drivers." },
+    { "name": "NVIDIA", "category": "Chipset & GPU", "url": "https://www.nvidia.com/en-us/drivers/", "verified": true, "match": "VEN_10DE", "note": "NVIDIA drivers." },
+    { "name": "Realtek", "category": "Network & Audio", "url": "https://www.realtek.com/Download/Index", "verified": true, "match": "VEN_10EC|VID_0BDA", "note": "Prefer your PC maker's package for audio." },
+    { "name": "MediaTek", "category": "Network & Audio", "url": "https://www.mediatek.com/", "verified": true, "match": "VEN_14C3|VID_0E8D", "note": "MediaTek corporate site." },
+    { "name": "Qualcomm", "category": "Network & Audio", "url": "https://www.qualcomm.com/support", "verified": true, "match": "VEN_168C|VEN_17CB|VID_05C6", "note": "Qualcomm support." },
+    { "name": "Samsung", "category": "Android OEMs", "url": "https://developer.samsung.com/android-usb-driver", "verified": true, "match": "VID_04E8", "note": "Samsung Android USB driver." },
+    { "name": "Google", "category": "Android OEMs", "url": "https://developer.android.com/studio/run/win-usb", "verified": true, "match": "VID_18D1", "note": "Google USB driver for ADB." }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "protectedClasses": ["System", "Computer", "Processor", "Firmware", "SCSIAdapter", "HDC", "DiskDrive", "Volume", "SecurityDevices", "VolumeSnapshot", "Battery"],
+  "deviceBoundClasses": ["USB", "USBDevice", "AndroidUsbDeviceClass", "libusb-win32 devices", "libusbK Usb Devices", "Ports", "Modem", "Net", "MEDIA", "AudioProcessingObject", "Bluetooth", "HIDClass", "Keyboard", "Mouse", "Camera", "Image", "Monitor", "Display", "WPD", "Biometric", "Sensor", "SmartCardReader", "Extension"],
+  "diskClasses": ["DiskDrive", "Volume"]
+}
