@@ -28,6 +28,23 @@ Describe 'Get-WdtConfig' {
         $user = Set-Json 'user.json' '{"density":"Tiny"}'
         { Get-WdtConfig -DefaultsPath $defaults -UserPath $user } | Should -Throw '*density*'
     }
+    It 'takes only appearance settings from the user file when elevated' {
+        $user = Set-Json 'user.json' '{"theme":"Light","logRetentionDays":1,"backupRoot":"X:\\mine"}'
+        $c = Get-WdtConfig -DefaultsPath $defaults -UserPath $user -Elevated $true
+        $c.theme | Should -Be 'Light'
+        $c.logRetentionDays | Should -Be 90
+        $c.backupRoot | Should -Not -Be 'X:\mine'
+    }
+    It 'rejects an unreasonably long log retention' {
+        $user = Set-Json 'user.json' '{"logRetentionDays":100000}'
+        { Get-WdtConfig -DefaultsPath $defaults -UserPath $user } | Should -Throw '*logRetentionDays*'
+    }
+    It 'does not let an environment variable move the machine folder when elevated' {
+        $before = $env:ProgramData
+        $env:ProgramData = 'X:\planted'
+        try { (Get-WdtConfig -DefaultsPath $defaults -Elevated $true).backupRoot | Should -Not -BeLike 'X:\*' }
+        finally { $env:ProgramData = $before }
+    }
     It 'expands environment variables in backupRoot' {
         (Get-WdtConfig -DefaultsPath $defaults).backupRoot | Should -Be (Join-Path $env:ProgramData 'WDT\Backups')
     }

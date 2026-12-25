@@ -2,7 +2,9 @@
 # Exit codes: 0 installed, 3 administrator needed, 5 destination holds other files.
 param(
     [string]$Destination = (Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'WinDriverToolkit'),
-    [switch]$NoShortcut
+    [switch]$NoShortcut,
+    # Applies the administrator checks without elevation; for tests.
+    [switch]$AssumeElevated
 )
 $ErrorActionPreference = 'Stop'
 $source = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -13,7 +15,20 @@ if ((Test-Path -LiteralPath $Destination) -and -not (Test-Path -LiteralPath $man
     [Console]::Error.WriteLine("$Destination is not empty and is not an earlier installation. Choose another folder.")
     exit 5
 }
-try { New-Item -ItemType Directory -Force $Destination | Out-Null }
+Import-Module (Join-Path $source 'src\WDT\Core\Security.psm1')
+$elevated = $AssumeElevated -or ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+# What runs as administrator must not sit where others can swap it, before or after copying.
+if ($elevated -and (Test-Path -LiteralPath $Destination)) {
+    $existing = @($Destination) + @(Get-ChildItem -LiteralPath $Destination -Recurse -Force | ForEach-Object FullName)
+    if (@($existing | Where-Object { -not (Test-WdtTrustedPath -Path $_) }).Count) {
+        [Console]::Error.WriteLine("Others can change $Destination. Delete it or choose another folder.")
+        exit 5
+    }
+}
+try {
+    if ($elevated -and -not (Test-Path -LiteralPath $Destination)) { [void][IO.Directory]::CreateDirectory($Destination, (Get-WdtAdminOnlySecurity)) }
+    else { New-Item -ItemType Directory -Force $Destination | Out-Null }
+}
 catch [UnauthorizedAccessException] {
     [Console]::Error.WriteLine("Administrator rights are needed to install into $Destination.")
     exit 3

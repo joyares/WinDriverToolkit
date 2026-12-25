@@ -39,3 +39,6 @@ Code signing is recommended before distribution; no certificate exists yet.
 - "Signed" means Windows (`SetupVerifyInfFile`) accepts the catalog for that INF. Windows checks the other files when it installs.
 
 Known limit: a program folder that ordinary users can change only raises a warning. Install under Program Files before running as administrator.
+- An elevated run takes only appearance and report-privacy settings from the user's own file, and gets the ProgramData folder from Windows rather than from the environment.
+- The plan ID includes each item's risk, and confirmations are checked again against the freshly built plan.
+- An administrator install refuses an existing folder that ordinary users can change, and creates a new one with admin-only write access.

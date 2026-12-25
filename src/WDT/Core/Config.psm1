@@ -4,7 +4,7 @@ Import-Module (Join-Path $PSScriptRoot 'Security.psm1')
 $script:Validators = @{
     schemaVersion    = { param($v) $v -is [int] -and $v -eq 1 }
     backupRoot       = { param($v) $v -is [string] -and $v.Trim().Length -gt 0 }
-    logRetentionDays = { param($v) $v -is [int] -and $v -gt 0 }
+    logRetentionDays = { param($v) $v -is [int] -and $v -gt 0 -and $v -le 3650 }
     theme            = { param($v) $v -is [string] -and @('System', 'Light', 'Dark') -contains $v }
     density          = { param($v) $v -is [string] -and @('Comfortable', 'Compact') -contains $v }
     sidebar          = { param($v) $v -is [string] -and @('Expanded', 'Collapsed') -contains $v }
@@ -48,10 +48,15 @@ function Get-WdtConfig {
         if ($Elevated -and -not $layer.IsUser -and
             -not ((Test-WdtTrustedPath -Path $layer.Path) -and (Test-WdtTrustedPath -Path (Split-Path -Parent $layer.Path)))) { continue }
         $values = Read-WdtSettingsFile $layer.Path
-        # A standard user must not choose where an elevated run reads backups from.
-        if ($layer.IsUser -and $Elevated) { $values.Remove('backupRoot') }
+        # A standard user only chooses how an elevated window looks, never what it does or keeps.
+        if ($layer.IsUser -and $Elevated) {
+            foreach ($key in @($values.Keys)) { if ($key -notin 'theme', 'density', 'sidebar', 'redactSerials') { $values.Remove($key) } }
+        }
         foreach ($key in $values.Keys) { $merged[$key] = $values[$key] }
     }
-    $merged['backupRoot'] = [Environment]::ExpandEnvironmentVariables($merged['backupRoot'])
+    $root = $merged['backupRoot']
+    # An elevated run asks Windows for the machine folder; the variable can be overridden by the user.
+    if ($Elevated) { $root = $root -replace '(?i)%ProgramData%', [Environment]::GetFolderPath('CommonApplicationData').Replace('$', '$$') }
+    $merged['backupRoot'] = [Environment]::ExpandEnvironmentVariables($root)
     [pscustomobject]$merged
 }

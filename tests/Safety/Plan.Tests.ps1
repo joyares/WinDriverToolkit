@@ -199,6 +199,25 @@ dev="Demo"
         $plan = (New-WdtRestorePlan -Context $context -BackupId $backup.Id).Data[0]
         $plan.Items[0].Risk | Should -Be 'CAUTION'
     }
+    It 'gives a different plan ID when only the risk differs' {
+        $backup = (New-WdtBackup -Context $context -PublishedName 'oem1.inf').Data[0]
+        # Pester mocks miss when the module was imported more than once, so stand in inside the one in use.
+        $engine = (Get-Command New-WdtRestorePlan).ScriptBlock.Module
+        # A signed driver, so that only the trust in the backup folder decides the risk.
+        & $engine { function script:Get-WdtInfInfo($Path) { [pscustomobject]@{ Path = $Path; Name = 'a.inf'; Provider = 'p'; Version = '1.0'; CatalogPath = $null; Signature = 'Valid' } } }
+        try {
+            $first = (New-WdtRestorePlan -Context $context -BackupId $backup.Id).Data[0]
+            & $engine { function script:Test-WdtTrustedPath($Path) { $true } }
+            $second = (New-WdtRestorePlan -Context $context -BackupId $backup.Id).Data[0]
+            $run = Invoke-WdtPlan -Context $context -Plan $second -PlanId $second.Id
+        } finally {
+            & $engine { Remove-Item function:Get-WdtInfInfo, function:Test-WdtTrustedPath -ErrorAction SilentlyContinue }
+        }
+        $first.Items[0].Risk | Should -Be 'CAUTION'
+        $second.Items[0].Risk | Should -Be 'SAFE'
+        $run.Code | Should -Be 0 -Because $run.Message
+        $second.Id | Should -Not -Be $first.Id
+    }
     It 'refuses a backup ID that is a path' {
         (New-WdtRestorePlan -Context $context -BackupId '..\..\x').Code | Should -Be 2
     }

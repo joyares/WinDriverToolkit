@@ -21,7 +21,7 @@ function New-Plan($Context, [string]$Type, [hashtable]$Parameters, [object[]]$It
     if ($Context.Elevated -and (Test-WdtUserWritable -Path $Context.AppRoot)) {
         $warnings += "The program folder can be changed by ordinary users. Install under Program Files before running as administrator."
     }
-    $canonical = $Type + '|' + (($Items | ForEach-Object { ($_.Command -join ' ') + '#' + $_.Fingerprint }) -join '|')
+    $canonical = $Type + '|' + (($Items | ForEach-Object { ($_.Command -join ' ') + '#' + $_.Risk + '#' + $_.Fingerprint }) -join '|')
     [pscustomobject]@{ Type = $Type; Id = Get-TextHash $canonical; Parameters = $Parameters; Items = $Items; Warnings = $warnings }
 }
 
@@ -46,14 +46,34 @@ function New-WdtCleanupPlan {
     New-WdtResult -Data (New-Plan $Context 'Cleanup' @{ PublishedName = $PublishedName } $items)
 }
 
+# Holds every file of a package open so that nobody can change it.
+function Lock-Package([string]$InfPath) {
+    $streams = New-Object Collections.ArrayList
+    try {
+        foreach ($file in (Get-WdtPackageFile -InfPath $InfPath)) {
+            [void]$streams.Add([IO.File]::Open($file, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read))
+        }
+    } catch {
+        foreach ($stream in $streams) { $stream.Dispose() }
+        throw
+    }
+    , $streams
+}
+
 function New-InstallItem([string]$InfPath, [bool]$Install) {
-    $info = Get-WdtInfInfo -Path $InfPath
-    $command = @('/add-driver', $info.Path)
-    if ($Install) { $command += '/install' }
-    $risk = 'SAFE'; $reason = 'Signed catalog'
-    if ($info.Signature -ne 'Valid') { $risk = 'CAUTION'; $reason = "Signature: $($info.Signature)" }
-    $hash = Get-WdtPackageFingerprint -InfPath $info.Path
-    New-Item-Record $info.Path "$($info.Name) $($info.Provider) $($info.Version)" $command $risk $reason $hash
+    # Signature and fingerprint must describe the same bytes.
+    $streams = Lock-Package $InfPath
+    try {
+        $info = Get-WdtInfInfo -Path $InfPath
+        $command = @('/add-driver', $info.Path)
+        if ($Install) { $command += '/install' }
+        $risk = 'SAFE'; $reason = 'Signed catalog'
+        if ($info.Signature -ne 'Valid') { $risk = 'CAUTION'; $reason = "Signature: $($info.Signature)" }
+        $hash = Get-WdtPackageFingerprint -InfPath $info.Path
+        New-Item-Record $info.Path "$($info.Name) $($info.Provider) $($info.Version)" $command $risk $reason $hash
+    } finally {
+        foreach ($stream in $streams) { $stream.Dispose() }
+    }
 }
 
 function New-WdtInstallPlan {
@@ -86,13 +106,12 @@ function New-WdtRestorePlan {
             })
     } catch { return New-WdtResult -Code 5 -Message $_.Exception.Message }
     # A backup that others could have edited is only as good as where it came from.
-    if ($Context.Elevated) {
-        $everything = @($Context.BackupRoot, $path) + @(Get-ChildItem -LiteralPath $path -Recurse -Force | ForEach-Object FullName)
-        if (@($everything | Where-Object { -not (Test-WdtTrustedPath -Path $_) }).Count) {
-            foreach ($item in $items) {
-                $item.Risk = 'CAUTION'
-                $item.Reason = "Ordinary users can change this backup; restore it only if you know where it came from. $($item.Reason)"
-            }
+    # Checked without elevation too, so the preview and the elevated run show the same risk.
+    $everything = @($Context.BackupRoot, $path) + @(Get-ChildItem -LiteralPath $path -Recurse -Force | ForEach-Object FullName)
+    if (@($everything | Where-Object { -not (Test-WdtTrustedPath -Path $_) }).Count) {
+        foreach ($item in $items) {
+            $item.Risk = 'CAUTION'
+            $item.Reason = "Ordinary users can change this backup; restore it only if you know where it came from. $($item.Reason)"
         }
     }
     New-WdtResult -Data (New-Plan $Context 'Restore' @{ BackupId = $BackupId; Folder = $Folder; Install = $Install.IsPresent } $items)
@@ -109,11 +128,8 @@ function Get-FreshPlan($Context, $Plan) {
 
 # Runs one add-driver while its files are locked and still match the preview.
 function Invoke-LockedInstall($Context, $Item) {
-    $streams = New-Object Collections.ArrayList
+    $streams = Lock-Package $Item.Command[1]
     try {
-        foreach ($file in (Get-WdtPackageFile -InfPath $Item.Command[1])) {
-            [void]$streams.Add([IO.File]::Open($file, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read))
-        }
         if ((Get-WdtPackageFingerprint -InfPath $Item.Command[1]) -ne $Item.Fingerprint) { throw 'The driver files changed after the preview.' }
         Invoke-WdtTool -Name pnputil -Arguments $Item.Command -AllowChange -Runner $Context.Runner
     } finally {
@@ -141,6 +157,11 @@ function Invoke-WdtPlan {
         $fresh = Get-FreshPlan $Context $Plan
         if (-not $fresh.Success) { return $fresh }
         if ($fresh.Data[0].Id -ne $Plan.Id) { return New-WdtResult -Code 9 -Message 'The system or the files changed after the preview. Build the plan again.' }
+
+        # Run what was just read from the system, not the objects the caller handed in.
+        $Plan = $fresh.Data[0]
+        $unconfirmed = @($Plan.Items | Where-Object { $_.Risk -ne 'SAFE' -and $Acknowledge -notcontains $_.Target })
+        if ($unconfirmed.Count) { return New-WdtResult -Code 6 -Message "Confirmation is needed for: $(($unconfirmed | ForEach-Object Target) -join ', ')" }
 
         $operation = [guid]::NewGuid().ToString('N')
         $targets = ($Plan.Items | ForEach-Object Target) -join ','
