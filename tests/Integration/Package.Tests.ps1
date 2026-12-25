@@ -101,6 +101,11 @@ Describe 'Install and uninstall' {
         $r.Code | Should -Be 5 -Because $r.Text
         $new | Should -Not -Exist
     }
+    It 'installs as administrator only into a folder directly under Program Files' {
+        $deep = Join-Path $env:ProgramFiles 'Wdt-Test-Vendor\WinDriverToolkit'
+        $r = Invoke-Script (Join-Path $unzipped 'install\Install.ps1') @('-Destination', $deep, '-NoShortcut', '-AssumeElevated')
+        $r.Code | Should -Be 5 -Because $r.Text
+    }
     It 'uninstalls only what it installed' {
         Set-Content (Join-Path $target 'my-notes.txt') 'keep'
         $r = Invoke-Script (Join-Path $target 'install\Uninstall.ps1') @('-Destination', $target)

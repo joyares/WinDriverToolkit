@@ -19,9 +19,10 @@ Import-Module (Join-Path $source 'src\WDT\Core\Security.psm1')
 $elevated = $AssumeElevated -or ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 # What runs as administrator must not sit where others can swap it. Under Program Files only
 # administrators can create, rename or replace the folder or anything above it.
-$programFiles = [Environment]::GetFolderPath('ProgramFiles').TrimEnd('\') + '\'
-if ($elevated -and -not [IO.Path]::GetFullPath($Destination).StartsWith($programFiles, [StringComparison]::OrdinalIgnoreCase)) {
-    [Console]::Error.WriteLine("As administrator, install under $programFiles (the default). For another folder, run without administrator rights.")
+$programFiles = [Environment]::GetFolderPath('ProgramFiles').TrimEnd('\')
+# A direct child only: a folder further down could have a parent that others may rename or replace.
+if ($elevated -and (Split-Path -Parent ([IO.Path]::GetFullPath($Destination).TrimEnd('\'))) -ne $programFiles) {
+    [Console]::Error.WriteLine("As administrator, install into a folder directly under $programFiles (the default). For another folder, run without administrator rights.")
     exit 5
 }
 if ($elevated -and (Test-Path -LiteralPath $Destination)) {
@@ -35,6 +36,10 @@ try { New-Item -ItemType Directory -Force $Destination | Out-Null }
 catch [UnauthorizedAccessException] {
     [Console]::Error.WriteLine("Administrator rights are needed to install into $Destination.")
     exit 3
+}
+if ($elevated -and -not (Test-WdtTrustedPath -Path $Destination)) {
+    [Console]::Error.WriteLine("Others can change $Destination. Nothing was copied.")
+    exit 5
 }
 
 $files = @()

@@ -18,7 +18,7 @@ Windows 11, Windows PowerShell 5.1. No Pester or other modules at run time.
 
 ## Install
 
-Unzip, then double-click `Setup.cmd` (runs `install\Setup.ps1`, which asks for administrator rights), or run `.\install\Install.ps1` from an elevated PowerShell (default `%ProgramFiles%\WinDriverToolkit`, `-Destination`, `-NoShortcut`). It refuses a non-empty folder that is not an earlier installation, and as administrator any folder outside Program Files (exit 5). An upgrade copies over the old files.
+Unzip, then double-click `Setup.cmd` (runs `install\Setup.ps1`, which asks for administrator rights), or run `.\install\Install.ps1` from an elevated PowerShell (default `%ProgramFiles%\WinDriverToolkit`, `-Destination`, `-NoShortcut`). It refuses a non-empty folder that is not an earlier installation, and as administrator any folder that is not directly under Program Files (exit 5). An upgrade copies over the old files.
 
 ## Uninstall
 

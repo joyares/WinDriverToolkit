@@ -41,4 +41,4 @@ Code signing is recommended before distribution; no certificate exists yet.
 Known limit: a program folder that ordinary users can change only raises a warning. Install under Program Files before running as administrator.
 - An elevated run takes only appearance and report-privacy settings from the user's own file, and gets the ProgramData folder from Windows. Other environment variables in the backup folder setting are refused.
 - The plan ID includes each item's risk, and confirmations are checked again against the freshly built plan.
-- An administrator install goes only under Program Files, and refuses an existing folder there that ordinary users can change.
+- An administrator install goes only into a folder directly under Program Files, and refuses an existing folder there that ordinary users can change.
